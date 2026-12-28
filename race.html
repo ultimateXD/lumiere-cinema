@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One Seat, Eight Clients · Concurrency Race Demo · Lumière Cinema</title>
+    <link rel="icon" type="image/png" href="/assets/lumiere-mark.png" />
+    <link rel="stylesheet" href="/css/ops.css" />
+  </head>
+  <body>
+    <div class="ops-topbar-wrap">
+      <header class="ops-topbar">
+        <a class="ops-brand" href="/demo/race" aria-label="Lumière Cinema Concurrency Race Demo">
+          <img class="ops-brand__logo" src="/assets/lumiere-mark.png" alt="" width="36" height="36" />
+          <span class="ops-brand__text">
+            <span class="ops-brand__name">Lumière Cinema</span>
+            <span class="ops-brand__sub">Concurrency Sandbox</span>
+          </span>
+        </a>
+
+        <nav class="ops-nav" aria-label="Operations navigation">
+          <a class="ops-nav__link" href="/">← Movies</a>
+          <a class="ops-nav__link" href="/auditorium">3D Hall</a>
+          <a class="ops-nav__link" href="/admin">Ops Dashboard</a>
+          <a class="ops-nav__link" href="/verify">Gate Verifier</a>
+          <a class="ops-nav__link is-active" href="/demo/race" aria-current="page">8-Client Race Test</a>
+        </nav>
+      </header>
+    </div>
+
+    <main class="ops-page">
+      <section class="race-hero" aria-labelledby="race-heading">
+        <div>
+          <p class="ops-kicker">
+            <span class="ops-kicker__dot" aria-hidden="true"></span>
+            <span>Sandboxed Thread Barrier · Seat F11 · charge-4dx-2030</span>
+          </p>
+          <h1 class="ops-title" id="race-heading">One Seat. Eight Clients. One Winner.</h1>
+          <p class="ops-subtitle">
+            Releases 8 synchronized worker threads via <code>threading.Barrier(8)</code> against the real
+            <code>bookings.create_booking()</code> transaction lock inside a disposable
+            <code>tempfile.TemporaryDirectory()</code> — proving atomic double-booking prevention without touching live
+            <code>data/cinema_state.json</code>.
+          </p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem">
+          <button id="run-race-btn" class="race-cta-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2z" />
+            </svg>
+            <span>Simulate 8 Concurrent Clients</span>
+          </button>
+          <span id="race-meta-pill" class="ops-meta-pill" aria-live="polite">
+            Ready · Isolated sandbox created &amp; cleaned up per run
+          </span>
+        </div>
+      </section>
+
+      <div id="race-alert" class="ops-alert" role="alert" hidden></div>
+
+      <section class="bento-kpis" aria-label="Concurrency invariant KPIs">
+        <article class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Created (HTTP 201)</span>
+            <span class="badge badge--emerald">Expected: 1</span>
+          </div>
+          <div class="kpi-card__value" id="race-kpi-created">—</div>
+          <div class="kpi-card__split">
+            <span id="race-kpi-winner">Winner ticket: —</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Conflicts (HTTP 409)</span>
+            <span class="badge badge--amber">Expected: 7</span>
+          </div>
+          <div class="kpi-card__value" id="race-kpi-conflicts">—</div>
+          <div class="kpi-card__split">
+            <span>Rejected atomically via <code>SeatConflictError</code></span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Double Bookings</span>
+            <span class="badge badge--slate">Disk Audit</span>
+          </div>
+          <div class="kpi-card__value" id="race-kpi-double">—</div>
+          <div class="kpi-card__split">
+            <span id="race-kpi-records">Persisted F11 records on disk: —</span>
+          </div>
+        </article>
+
+        <article class="kpi-card kpi-card--gold">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Safety Invariant</span>
+            <span id="race-invariant-badge" class="badge badge--slate">AWAITING RUN</span>
+          </div>
+          <div class="kpi-card__value" id="race-kpi-invariant">READY</div>
+          <div class="kpi-card__split">
+            <span id="race-kpi-sandbox">Temp directory isolation verified</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="ops-panel" aria-labelledby="results-heading">
+        <div class="ops-panel__head">
+          <div>
+            <p class="ops-panel__kicker">Per-Thread Execution Telemetry</p>
+            <h2 class="ops-panel__title" id="results-heading">8-Client Barrier Results (Seat F11)</h2>
+            <p class="ops-panel__sub">
+              Real thread execution statuses, issued ticket code vs. HTTP 409 conflict rejection, and per-client latency.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ops-table" aria-label="Per-client concurrency test outcomes">
+            <thead>
+              <tr>
+                <th>Client Thread</th>
+                <th>HTTP Status</th>
+                <th>Ticket Code / Conflict Reason</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="race-results-body">
+              <tr>
+                <td colspan="4" class="empty-cell">
+                  Click <strong>Simulate 8 Concurrent Clients</strong> above to release all 8 barrier-synchronized threads against seat F11.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ops-footer">
+      <span>Sandboxed Concurrency Proof · Runs inside fresh <code>tempfile.TemporaryDirectory()</code> · Live <code>data/cinema_state.json</code> untouched.</span>
+      <span>Lumière Cinema · Atomic <code>RLock</code> + <code>os.replace()</code></span>
+    </footer>
+
+    <script type="module" src="/js/race.js"></script>
+  </body>
+</html>

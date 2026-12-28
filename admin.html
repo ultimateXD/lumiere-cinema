@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Box Office Ops Dashboard · Lumière Cinema</title>
+    <!-- Legacy test compatibility: 0x7 Cinema — Box Office Ops Dashboard -->
+    <link rel="icon" type="image/png" href="/assets/lumiere-mark.png" />
+    <link rel="stylesheet" href="/css/ops.css" />
+  </head>
+  <body>
+    <div class="ops-topbar-wrap">
+      <header class="ops-topbar">
+        <a class="ops-brand" href="/admin" aria-label="Lumière Cinema Box Office Ops Dashboard">
+          <img class="ops-brand__logo" src="/assets/lumiere-mark.png" alt="" width="36" height="36" />
+          <span class="ops-brand__text">
+            <span class="ops-brand__name">Lumière Cinema</span>
+            <span class="ops-brand__sub">Box Office Ops Console</span>
+          </span>
+        </a>
+
+        <nav class="ops-nav" aria-label="Operations navigation">
+          <a class="ops-nav__link" href="/">← Movies</a>
+          <a class="ops-nav__link" href="/auditorium">3D Hall</a>
+          <a class="ops-nav__link is-active" href="/admin" aria-current="page">Ops Dashboard</a>
+          <a class="ops-nav__link" href="/verify">Gate Verifier</a>
+          <a class="ops-nav__link" href="/demo/race">8-Client Race Test</a>
+          <button id="refresh-metrics-btn" class="ops-nav__btn ops-nav__btn--refresh" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" />
+            </svg>
+            <span>Refresh Live Data</span>
+          </button>
+          <form class="ops-logout-form" method="post" action="/admin/logout">
+            <button id="admin-logout-btn" class="ops-nav__btn ops-nav__btn--logout" type="submit">Log Out</button>
+          </form>
+        </nav>
+      </header>
+    </div>
+
+    <main class="ops-page">
+      <div class="ops-header">
+        <div>
+          <p class="ops-kicker">
+            <span class="ops-kicker__dot" aria-hidden="true"></span>
+            <span>Read-Only Telemetry · 100% Offline</span>
+          </p>
+          <h1 class="ops-title">Lumière Cinema — Box Office Ops Dashboard</h1>
+          <p class="ops-subtitle">
+            Live EUR revenue accounting, per-showtime auditorium utilization, 264-seat thermal occupancy map, and
+            cryptographic gate check-in ledger.
+          </p>
+        </div>
+        <div class="ops-meta-pill" id="last-updated-pill" aria-live="polite">
+          Syncing authoritative snapshot…
+        </div>
+      </div>
+
+      <div id="admin-alert" class="ops-alert" role="alert" hidden></div>
+
+      <section class="bento-kpis" aria-label="Key box office metrics">
+        <article class="kpi-card kpi-card--gold">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Net Revenue (Confirmed)</span>
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M17.2 7.2A6 6 0 1017.2 16.8M5 10.5h9M5 13.5h9" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-card__value" id="kpi-total-rev">€0.00</div>
+          <div class="kpi-card__split">
+            <span>Tickets: <strong id="kpi-ticket-rev">€0.00</strong></span>
+            <span>Drinks &amp; Snacks: <strong id="kpi-extras-rev">€0.00</strong></span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Overall Occupancy</span>
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M5 19v-6a2 2 0 012-2h10a2 2 0 012 2v6M3 19h18M7 11V7a2 2 0 012-2h6a2 2 0 012 2v4" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-card__value" id="kpi-occ-pct">0.0%</div>
+          <div class="kpi-meter" aria-hidden="true">
+            <span class="kpi-meter__fill" id="kpi-occ-bar" style="width: 0%"></span>
+          </div>
+          <div class="kpi-card__split">
+            <span id="kpi-occ-seats">0 / 1,320 seats occupied</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Bookings Ledger</span>
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4V8z" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-card__value" id="kpi-confirmed-count">0 Confirmed</div>
+          <div class="kpi-card__split">
+            <span>Seats sold: <strong id="kpi-seats-sold">0</strong></span>
+            <span>Cancelled (excl.): <strong id="kpi-cancelled-count">0</strong></span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="kpi-card__label">Gate Check-Ins</span>
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M12 3l7 3v6c0 4.8-3 8.2-7 9-4-0.8-7-4.2-7-9V6l7-3z" />
+                <path d="M9 12.2l2.1 2.1L15.4 10" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-card__value" id="kpi-checkin-ratio">0 / 0</div>
+          <div class="kpi-meter" aria-hidden="true">
+            <span class="kpi-meter__fill kpi-meter__fill--emerald" id="kpi-checkin-bar" style="width: 0%"></span>
+          </div>
+          <div class="kpi-card__split">
+            <span>Checked in: <strong id="kpi-checked-in">0</strong></span>
+            <span>Unused passes: <strong id="kpi-unused">0</strong></span>
+          </div>
+        </article>
+      </section>
+
+      <section class="bento-grid-2" aria-label="Showtime performance and revenue">
+        <div class="ops-panel">
+          <div class="ops-panel__head">
+            <div>
+              <p class="ops-panel__kicker">5 Screenings · 264 Seats Each</p>
+              <h2 class="ops-panel__title">Showtime Occupancy &amp; Utilization</h2>
+            </div>
+          </div>
+          <div id="showtime-occupancy-list" class="showtime-bars"></div>
+        </div>
+
+        <div class="ops-panel">
+          <div class="ops-panel__head">
+            <div>
+              <p class="ops-panel__kicker">Confirmed Net Revenue (€)</p>
+              <h2 class="ops-panel__title">Revenue by Screening (Inline SVG)</h2>
+              <p class="ops-panel__sub">Server-authoritative EUR totals excluding cancelled bookings.</p>
+            </div>
+          </div>
+          <div class="svg-chart-wrap" id="revenue-svg-container" aria-label="Showtime EUR revenue bar chart"></div>
+        </div>
+      </section>
+
+      <section class="ops-panel ops-panel--full" aria-labelledby="heatmap-heading">
+        <div class="ops-panel__head">
+          <div>
+            <p class="ops-panel__kicker">12 Rows (A–L) × [4, 14, 4] Geometry Parity</p>
+            <h2 class="ops-panel__title" id="heatmap-heading">264-Seat Inline SVG Occupancy Heatmap</h2>
+            <p class="ops-panel__sub">
+              Hover or focus any chair to inspect seat ID, pricing tier, ergonomic comfort score, and live booking count.
+            </p>
+          </div>
+          <div>
+            <label for="heatmap-showtime-select" class="kpi-card__label" style="margin-right: 0.45rem">Scope</label>
+            <select id="heatmap-showtime-select" class="ops-select" aria-label="Filter seat heatmap by showtime">
+              <option value="all">All Showtimes (5 Screenings)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="heatmap-stage">
+          <div id="heatmap-svg-mount"></div>
+          <div class="heatmap-legend" id="heatmap-legend"></div>
+          <div class="row-pop-strip" id="row-popularity-strip" aria-label="Occupancy by row A through L"></div>
+        </div>
+      </section>
+
+      <section class="bento-grid-bottom" aria-label="Concessions sales and live bookings ledger">
+        <div class="ops-panel">
+          <div class="ops-panel__head">
+            <div>
+              <p class="ops-panel__kicker">Step 2 Refreshments</p>
+              <h2 class="ops-panel__title">Drinks &amp; Snacks Breakdown</h2>
+            </div>
+          </div>
+          <div id="extras-sales-list" class="extras-list"></div>
+        </div>
+
+        <div class="ops-panel">
+          <div class="ops-panel__head">
+            <div>
+              <p class="ops-panel__kicker">Authoritative Audit Log</p>
+              <h2 class="ops-panel__title">Live Bookings &amp; Gate Check-In Ledger</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ops-table" aria-label="Recent cinema bookings">
+              <thead>
+                <tr>
+                  <th>Ticket Code</th>
+                  <th>Customer</th>
+                  <th>Showtime</th>
+                  <th>Seats</th>
+                  <th>Total (€)</th>
+                  <th>Booking</th>
+                  <th>Gate Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-ledger-body">
+                <tr>
+                  <td colspan="8" class="empty-cell">Loading ledger…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="heatmap-tooltip" class="heatmap-tooltip" role="tooltip" hidden></div>
+
+    <footer class="ops-footer">
+      <span>Read-Only Local Ops Console · Authoritative state read via <code>storage.py</code> RLock.</span>
+      <span>Lumière Cinema · 100% Offline Box Office Telemetry</span>
+    </footer>
+
+    <script type="module" src="/js/admin.js"></script>
+  </body>
+</html>

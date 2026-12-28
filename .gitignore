@@ -1,0 +1,55 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Node / frontend tooling (if ever used locally)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Auto-seeded runtime booking state & atomic temp files
+data/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+
+# Local agent configs, presentation deliverables & internal docs
+.agent/
+.agents/
+AGENTS.md
+GEMINI.md
+DEFENSE_GUIDE.md
+0x7_cinema_team_defense_guide.md
+deliverables/
+explaination/
+output.txt

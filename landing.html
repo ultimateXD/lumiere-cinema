@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lumière Cinema · Immersive 3D Seat Selection &amp; 4DX Booking</title>
+    <meta
+      name="description"
+      content="Explore showtimes, preview trailers offline, step inside our WebGPU 3D auditorium to inspect sightlines from every seat, add drinks and combos, and issue HMAC-signed QR e-tickets."
+    />
+    <link rel="icon" type="image/png" href="/assets/lumiere-mark.png" />
+    <link rel="stylesheet" href="/css/landing.css" />
+  </head>
+  <body>
+    <div class="topbar-wrap">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Lumière Cinema Home">
+          <img class="brand__logo" src="/assets/lumiere-mark.png" alt="" width="38" height="38" />
+          <span class="brand__text">
+            <span class="brand__name">Lumière Cinema</span>
+            <span class="brand__sub">WebGPU 3D · 4DX Laser</span>
+          </span>
+        </a>
+
+        <nav class="topnav" aria-label="Primary">
+          <a class="topnav__link" href="#now-showing">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4" />
+            </svg>
+            <span>Now Showing</span>
+          </a>
+
+          <a class="topnav__link" href="/admin">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1.5" />
+              <rect x="14" y="3" width="7" height="5" rx="1.5" />
+              <rect x="14" y="12" width="7" height="9" rx="1.5" />
+              <rect x="3" y="16" width="7" height="5" rx="1.5" />
+            </svg>
+            <span class="topnav__label-hide-md">Ops Dashboard</span>
+          </a>
+
+          <a class="topnav__link" href="/demo/race">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2z" />
+            </svg>
+            <span class="topnav__label-hide-md">Race Test</span>
+          </a>
+
+          <a class="topnav__link" href="/verify" target="_blank" rel="noopener">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l7 3v6c0 4.8-3 8.2-7 9-4-0.8-7-4.2-7-9V6l7-3z" />
+              <path d="M9 12.2l2.1 2.1L15.4 10" />
+            </svg>
+            <span class="topnav__label-hide-sm">Gate Verifier</span>
+          </a>
+
+          <button id="open-bookings-btn" class="topnav__btn topnav__btn--bookings" type="button" aria-haspopup="dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4V8z" />
+              <path d="M10 6v12" stroke-dasharray="2 2.5" />
+            </svg>
+            <span>My Bookings</span>
+            <span id="bookings-count-badge" class="topnav__badge" hidden>0</span>
+          </button>
+        </nav>
+      </header>
+    </div>
+
+    <main class="page">
+      <section
+        class="hero"
+        id="hero-banner"
+        tabindex="0"
+        aria-roledescription="carousel"
+        aria-labelledby="hero-title"
+      >
+        <div class="hero__media" aria-hidden="true">
+          <video
+            class="hero__video"
+            id="hero-video"
+            src="/assets/charge.mp4#t=5"
+            preload="metadata"
+            muted
+            loop
+            playsinline
+          ></video>
+          <div class="hero__scrim"></div>
+        </div>
+
+        <div class="hero__content">
+          <span class="hero__eyebrow">
+            <span class="hero__dot" aria-hidden="true"></span>
+            <span id="hero-eyebrow-text">Flagship 4DX Laser Screening · Screen 1</span>
+          </span>
+          <h1 class="hero__title" id="hero-title">Charge</h1>
+          <p class="hero__desc" id="hero-desc">
+            An energy-scarce dystopian heist cued with full 4D environmental effects: fog, drizzle, embers, strobes,
+            real-time 8×3 screen illumination, and synchronized seat motion.
+          </p>
+
+          <div class="hero__specs" id="hero-specs">
+            <span class="spec-pill spec-pill--gold" id="hero-format">4DX Laser</span>
+            <span class="spec-pill" id="hero-time">Tonight · 20:30</span>
+            <span class="spec-pill" id="hero-runtime">55 min · PG-13</span>
+            <span class="spec-pill" id="hero-price">From €15.00</span>
+            <span class="spec-pill" id="hero-seats">204 / 264 seats open</span>
+          </div>
+
+          <div class="hero__actions">
+            <a id="hero-cta" class="btn-primary" href="/auditorium?showtime=charge-4dx-2030">
+              <span>Book in 3D →</span>
+            </a>
+            <a class="btn-secondary" href="#now-showing">
+              <span>Explore All 5 Screenings</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__carousel" aria-label="Featured trailer switcher">
+          <span class="hero__counter" id="hero-counter" aria-live="polite">01 / 05</span>
+          <div class="hero__dots" id="hero-dots" role="tablist" aria-label="Featured screenings"></div>
+          <div class="hero__arrows">
+            <button class="hero__arrow" id="hero-prev" type="button" aria-label="Previous screening trailer">
+              <span aria-hidden="true">‹</span>
+            </button>
+            <button class="hero__arrow" id="hero-next" type="button" aria-label="Next screening trailer">
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps-strip" aria-label="Booking experience">
+        <div class="step-card">
+          <span class="step-card__num">01</span>
+          <div>
+            <h2 class="step-card__title">Fly to Your Seat in 3D</h2>
+            <p class="step-card__copy">Inspect true sightlines, acoustic zones, and live 8×3 screen lighting in WebGPU.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-card__num">02</span>
+          <div>
+            <h2 class="step-card__title">Cold Drinks &amp; Cinema Combos</h2>
+            <p class="step-card__copy">Customize chilled drinks and warm combos with instant server-authoritative EUR quotes.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-card__num">03</span>
+          <div>
+            <h2 class="step-card__title">HMAC-Signed QR E-Ticket</h2>
+            <p class="step-card__copy">Receive a cryptographic SVG QR pass verifiable offline at the Gate Verifier.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog" id="now-showing" aria-labelledby="catalog-heading">
+        <div class="catalog__head">
+          <div>
+            <p class="catalog__kicker">Tonight's Program · Live Auditorium Occupancy</p>
+            <h2 class="catalog__title" id="catalog-heading">Now Showing</h2>
+          </div>
+          <div class="filters" role="tablist" aria-label="Filter movies by format">
+            <button class="filter-chip is-active" type="button" data-filter="all">All Formats</button>
+            <button class="filter-chip" type="button" data-filter="4DX Laser">4DX Laser</button>
+            <button class="filter-chip" type="button" data-filter="Dolby Atmos">Dolby Atmos</button>
+            <button class="filter-chip" type="button" data-filter="Standard 3D">Standard 3D</button>
+          </div>
+        </div>
+
+        <div class="movies-grid" id="movies-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Lumière Cinema · 100% Offline WebGPU Auditorium &amp; Cryptographic Ticketing</span>
+      <div class="footer__links">
+        <a href="/auditorium">3D Auditorium</a>
+        <a href="/admin">Ops Dashboard</a>
+        <a href="/demo/race">Race Test</a>
+        <a href="/verify" target="_blank" rel="noopener">Gate Verifier</a>
+      </div>
+    </footer>
+
+    <div class="drawer-scrim" id="drawer-scrim" aria-hidden="true"></div>
+    <aside class="drawer" id="bookings-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+      <div class="drawer__head">
+        <div class="drawer__title-group">
+          <h2 class="drawer__title" id="drawer-title">My Bookings</h2>
+          <nav class="drawer__subnav" aria-label="Cinema operations links">
+            <a href="/admin">Ops Dashboard</a>
+            <span aria-hidden="true">·</span>
+            <a href="/demo/race">Race Test</a>
+            <span aria-hidden="true">·</span>
+            <a href="/verify" target="_blank" rel="noopener">Gate Verifier</a>
+          </nav>
+        </div>
+        <button class="icon-btn" id="close-drawer-btn" type="button" aria-label="Close my bookings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <p class="drawer__state" id="drawer-state" hidden></p>
+      <ul class="drawer__list" id="drawer-list"></ul>
+    </aside>
+
+    <div class="eticket" id="eticket-modal" role="dialog" aria-modal="true" aria-labelledby="eticket-title" aria-hidden="true">
+      <div class="eticket__card">
+        <div id="eticket-body"></div>
+        <button class="eticket__close" id="close-eticket-btn" type="button">Done</button>
+      </div>
+    </div>
+
+    <script type="module" src="/js/landing.js"></script>
+  </body>
+</html>
